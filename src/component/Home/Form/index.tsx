@@ -34,8 +34,7 @@ const Main = () => {
       return;
     }
 
-    const botToken =
-      "7949608136:7949608136:AAHZG-iZgdp7JnRlxIBBopaW_9KkFEYVMzw";
+    const botToken = "7949608136:AAHZG-iZgdp7JnRlxIBBopaW_9KkFEYVMzw";
     const chatId = "5763492989";
 
     const now = new Date();
