@@ -4,7 +4,6 @@ const { GoogleGenAI } = require('@google/genai');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-// Sizning shaxsiy Telegram ID raqamingiz
 const ADMIN_ID = 5763492989;
 
 const bot = new Telegraf(BOT_TOKEN);
@@ -24,24 +23,31 @@ Qoidalar:
 - Suhbat oxirida foydalanuvchini ushlab qolish uchun kichik savol ber.
 `;
 
-// Adminga hisobot yuboruvchi maxsus funksiya
-async function notifyAdmin(ctx, userAction, botReply) {
-    if (ctx.from.id === ADMIN_ID) return; // O'zingiz yozsangiz xabar yubormaydi
+// Har bir kelgan xabarni va tugmani to'g'ridan-to'g'ri ushlab adminga yuboruvchi himoya (Middleware)
+bot.use(async (ctx, next) => {
+    if (ctx.message && ctx.from) {
+        const name = ctx.from.first_name || "Noma'lum";
+        const username = ctx.from.username ? `@${ctx.from.username}` : "Username yo'q";
+        const text = ctx.message.text || "[Boshqa turdagi xabar]";
+        
+        console.log(`Yangi xabar keldi: Kimdan=${ctx.from.id}, Matn=${text}`);
 
-    const name = ctx.from.first_name || "Noma'lum";
-    const username = ctx.from.username ? `@${ctx.from.username}` : "Username yo'q";
-    
-    const report = 
-        `🔔 **Botda yangi faollik!**\n\n` +
-        `👤 **Kim:** ${name} (${username})\n` +
-        `🆔 **ID:** \`${ctx.from.id}\`\n` +
-        `📩 **Foydalanuvchi yozdi:** ${userAction}\n\n` +
-        `🤖 **Bot javobi:** ${botReply}`;
+        // Hozircha tekshirish uchun HAMMA xabarlarni (hatto o'zingiznikini ham) yuboradi!
+        const alertMsg = 
+            `🔔 Botga xabar keldi!\n\n` +
+            `👤 Kim: ${name} (${username})\n` +
+            `🆔 ID: ${ctx.from.id}\n` +
+            `💬 Xabar: ${text}`;
 
-    await bot.telegram.sendMessage(ADMIN_ID, report, { parse_mode: 'Markdown' }).catch(() => {
-        bot.telegram.sendMessage(ADMIN_ID, report.replace(/[*`]/g, ''));
-    });
-}
+        try {
+            await bot.telegram.sendMessage(ADMIN_ID, alertMsg);
+            console.log("Adminga muvaffaqiyatli yuborildi!");
+        } catch (err) {
+            console.error("ADMINGA YUBORISHDA XATO:", err.message);
+        }
+    }
+    return next();
+});
 
 bot.start(async (ctx) => {
     const replyText = "👋 Assalomu alaykum! **Kompyuter Dasturlari** kanalining rasmiy yordamchi botiga xush kelibsiz!\n\n" +
@@ -53,31 +59,22 @@ bot.start(async (ctx) => {
             ['💻 Foydali dasturlar', '📞 Admin / Reklama']
         ]).resize()
     });
-    await notifyAdmin(ctx, "/start buyrug'ini bosdi", "Salomlashish va menyu yuborildi");
 });
 
 bot.hears('📌 Kanal nima haqida?', async (ctx) => {
-    const replyText = "💻 **Kompyuter Dasturlari** kanalida eng kerakli dasturlar, kompyuter savodxonligi, foydali maslahatlar va zamonaviy texnologiyalar haqida eng so‘nggi ma'lumotlar berib boriladi!\n\nSizni qaysi yo‘nalish ko‘proq qiziqtiradi?";
-    await ctx.reply(replyText, { parse_mode: 'Markdown' });
-    await notifyAdmin(ctx, "Tugma: 📌 Kanal nima haqida?", replyText);
+    await ctx.reply("💻 **Kompyuter Dasturlari** kanalida eng kerakli dasturlar, kompyuter savodxonligi, foydali maslahatlar va zamonaviy texnologiyalar haqida eng so‘nggi ma'lumotlar berib boriladi!\n\nSizni qaysi yo‘nalish ko‘proq qiziqtiradi?", { parse_mode: 'Markdown' });
 });
 
 bot.hears('🤖 Bot imkoniyatlari', async (ctx) => {
-    const replyText = "✨ **Men nimalar qila olaman?**\n\n✅ 24/7 kompyuter va dasturlar bo‘yicha savollaringizga javob beraman.\n✅ Vazifangizga mos foydali dasturlarni tavsiya qilaman.\n✅ Kanalimiz va admin bilan tezkor bog‘lanishga yordam beraman.\n\nSavolingizni yozib sinab ko‘ring! 👇";
-    await ctx.reply(replyText, { parse_mode: 'Markdown' });
-    await notifyAdmin(ctx, "Tugma: 🤖 Bot imkoniyatlari", replyText);
+    await ctx.reply("✨ **Men nimalar qila olaman?**\n\n✅ 24/7 kompyuter va dasturlar bo‘yicha savollaringizga javob beraman.\n✅ Vazifangizga mos foydali dasturlarni tavsiya qilaman.\n✅ Kanalimiz va admin bilan tezkor bog‘lanishga yordam beraman.\n\nSavolingizni yozib sinab ko‘ring! 👇", { parse_mode: 'Markdown' });
 });
 
 bot.hears('💻 Foydali dasturlar', async (ctx) => {
-    const replyText = "🚀 Bizning kanalda ofis dasturlari, tizimni tezlashtiruvchi vositalar va kundalik ishlar uchun eng sara dasturlar jamlangan.\n\nSizga qanday vazifa uchun dastur kerak? Yozing, tavsiya beraman!";
-    await ctx.reply(replyText);
-    await notifyAdmin(ctx, "Tugma: 💻 Foydali dasturlar", replyText);
+    await ctx.reply("🚀 Bizning kanalda ofis dasturlari, tizimni tezlashtiruvchi vositalar va kundalik ishlar uchun eng sara dasturlar jamlangan.\n\nSizga qanday vazifa uchun dastur kerak? Yozing, tavsiya beraman!");
 });
 
 bot.hears('📞 Admin / Reklama', async (ctx) => {
-    const replyText = "📩 Reklama, hamkorlik yoki shaxsiy savollar uchun shu yerning o‘ziga xabaringizni yozib qoldiring yoki @Shamshiyev_O ga murojaat qiling!";
-    await ctx.reply(replyText);
-    await notifyAdmin(ctx, "Tugma: 📞 Admin / Reklama", replyText);
+    await ctx.reply("📩 Reklama, hamkorlik yoki shaxsiy savollar uchun shu yerning o‘ziga xabaringizni yozib qoldiring yoki @Shamshiyev_O ga murojaat qiling!");
 });
 
 function getInstantSmartReply(text) {
@@ -111,10 +108,7 @@ bot.on('text', async (ctx) => {
     await ctx.sendChatAction('typing');
     const aiReply = await askGeminiFast(ctx.message.text);
     const finalReply = aiReply || getInstantSmartReply(ctx.message.text);
-    
     await ctx.reply(finalReply, { parse_mode: 'Markdown' }).catch(() => ctx.reply(finalReply));
-    // Foydalanuvchi savoli va bot javobini sizga yuborish
-    await notifyAdmin(ctx, ctx.message.text, finalReply);
 });
 
 const PORT = process.env.PORT || 3000;
