@@ -27,7 +27,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ scrollToContent }) => {
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(
-    null
+    null,
   );
 
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -54,6 +54,7 @@ const Header: React.FC<HeaderProps> = ({ scrollToContent }) => {
                 onClick={handleOpenNavMenu}
                 color="inherit"
               >
+                ``
                 <MenuIcon />
               </IconButton>
               <Menu

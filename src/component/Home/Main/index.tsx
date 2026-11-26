@@ -539,6 +539,6 @@ const Main = forwardRef<HTMLDivElement | null, MainProps>(
         <FloatingActionButtons />
       </>
     );
-  }
+  },
 );
 export default Main;

@@ -34,7 +34,8 @@ const Main = () => {
       return;
     }
 
-    const botToken = "8065769688:AAG1Fm9x6OcxGDqsUnL6v6fhhPOX_qVNXJY";
+    const botToken =
+      "7949608136:7949608136:AAHZG-iZgdp7JnRlxIBBopaW_9KkFEYVMzw";
     const chatId = "5763492989";
 
     const now = new Date();
@@ -48,7 +49,7 @@ const Main = () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chat_id: chatId, text }),
-        }
+        },
       );
 
       console.log("Server response:", response);
@@ -141,6 +142,7 @@ const Main = () => {
             height: "50px",
             marginTop: "30px",
             fontWeight: "bold",
+
             borderRadius: "4px",
             "@media (max-width: 500px)": {
               width: "300px",
